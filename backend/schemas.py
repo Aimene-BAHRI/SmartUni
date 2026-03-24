@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Optional, List
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr, ConfigDict
 from enum import Enum
 
 
@@ -26,7 +26,7 @@ class NotificationStatus(str, Enum):
 
 class Token(BaseModel):
     access_token: str
-    refresh_token: Optional[str]
+    refresh_token: Optional[str] = None
     token_type: str = "bearer"
 
 
@@ -39,7 +39,7 @@ class UserBase(BaseModel):
     name: str
     email: EmailStr
     role: Role
-    phone: Optional[str]
+    phone: Optional[str] = None
 
 
 class UserCreate(UserBase):
@@ -48,24 +48,20 @@ class UserCreate(UserBase):
 
 class UserInDB(UserBase):
     id: str
-
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class CourseBase(BaseModel):
     code: str
     name: str
-    description: Optional[str]
-    credits: Optional[int]
+    description: Optional[str] = None
+    credits: Optional[int] = None
 
 
 class CourseInDB(CourseBase):
     id: str
     teacher_id: str
-
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ClassroomBase(BaseModel):
@@ -73,14 +69,12 @@ class ClassroomBase(BaseModel):
     building: str
     capacity: int
     has_nfc_reader: bool = False
-    location: Optional[str]
+    location: Optional[str] = None
 
 
 class ClassroomInDB(ClassroomBase):
     id: str
-
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ScheduleBase(BaseModel):
@@ -88,30 +82,26 @@ class ScheduleBase(BaseModel):
     classroom_id: str
     start_time: datetime
     end_time: datetime
-    recurrence_rule: Optional[str]
+    recurrence_rule: Optional[str] = None
     meta: Optional[dict] = None
 
 
 class ScheduleInDB(ScheduleBase):
     id: str
-
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ParkingSpotBase(BaseModel):
     location: str
-    sensor_id: Optional[str]
+    sensor_id: Optional[str] = None
     status: ParkingStatus = ParkingStatus.free
-    level: Optional[int]
-    zone: Optional[str]
+    level: Optional[int] = None
+    zone: Optional[str] = None
 
 
 class ParkingSpotInDB(ParkingSpotBase):
     id: str
-
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AccessLogBase(BaseModel):
@@ -124,9 +114,7 @@ class AccessLogBase(BaseModel):
 class AccessLogInDB(AccessLogBase):
     id: str
     timestamp: datetime
-
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class NotificationCreate(BaseModel):
@@ -141,6 +129,4 @@ class NotificationInDB(NotificationCreate):
     id: str
     status: NotificationStatus = NotificationStatus.unread
     created_at: datetime
-
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
